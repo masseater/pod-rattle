@@ -1,7 +1,7 @@
 import { runMain } from "@masseater.dev/node-main";
 import { Effect } from "effect";
 
-import { VST3, bundlesWith, cargo } from "./bundled.ts";
+import { VST3, bundlesWith, cargo } from "./lib/bundled.ts";
 
 const render = (bundle: string): ReturnType<typeof cargo> =>
   cargo(["--package", "pod-rattle-host", "--release", "--", bundle, "release-reports/host"]);

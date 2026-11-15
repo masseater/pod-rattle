@@ -1,7 +1,7 @@
 import { runMain } from "@masseater.dev/node-main";
 import { Match, pipe } from "effect";
 
-import { cargo } from "./bundled.ts";
+import { cargo } from "./lib/bundled.ts";
 
 const task = pipe(
   Match.value(process.platform),
