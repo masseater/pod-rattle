@@ -1,5 +1,5 @@
+use super::RattleParams;
 use nice_plug::prelude::{FloatParam, Param};
-use pod_rattle::RattleParams;
 
 #[test]
 fn every_value_survives_a_round_trip_through_its_text() {

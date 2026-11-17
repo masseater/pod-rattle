@@ -1,4 +1,4 @@
-use pod_rattle_engine::{AutoShake, Engine, Material, Params};
+use crate::entities::rattle::{AutoShake, Engine, Material, Params};
 
 fn render(engine: &mut Engine) -> Vec<f32> {
     let mut left = vec![0.0; 48_000];

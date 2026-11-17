@@ -1,4 +1,4 @@
-use pod_rattle_engine::{AutoShake, Engine, Params};
+use crate::entities::rattle::{AutoShake, Engine, Params};
 use serde::Deserialize;
 use std::path::PathBuf;
 

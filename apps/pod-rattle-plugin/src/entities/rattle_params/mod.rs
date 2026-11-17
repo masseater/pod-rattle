@@ -161,3 +161,6 @@ impl RattleParams {
         ]
     }
 }
+
+#[cfg(test)]
+mod tests;

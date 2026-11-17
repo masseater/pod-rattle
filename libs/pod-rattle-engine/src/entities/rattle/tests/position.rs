@@ -1,4 +1,4 @@
-use pod_rattle_engine::{AutoShake, Engine, Params, Snapshot};
+use crate::entities::rattle::{AutoShake, Engine, Params, Snapshot};
 
 const STILL: AutoShake = AutoShake {
     on: false,

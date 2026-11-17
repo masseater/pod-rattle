@@ -6,9 +6,7 @@ use nice_plug::context::gui::{GuiContext, GuiContextInner};
 use nice_plug::params::Param;
 use nice_plug::params::internals::ParamPtr;
 use nice_plug::plugin::PluginState;
-use pod_rattle::RattleParams;
-use pod_rattle::Telemetry;
-use pod_rattle::editor::{EDITOR_SIZE, EditorView};
+use pod_rattle::{EDITOR_SIZE, EditorView, RattleParams, Telemetry};
 use pod_rattle_engine::{Engine, Material};
 use std::sync::{Arc, Mutex};
 
