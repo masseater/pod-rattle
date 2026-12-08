@@ -2,7 +2,7 @@ import { runMain } from "@r_masseater/node-repo/node-main";
 import { mustSucceed } from "@r_masseater/node-repo/process";
 import { Array as Arr, Effect } from "effect";
 
-import { CLAP, VST3, bundlesWith } from "#/shared/lib/bundled.ts";
+import { CLAP, VST3, bundlesWith } from "#/bundled.ts";
 
 const sign = (bundle: string): ReturnType<typeof mustSucceed> =>
   mustSucceed({ command: "codesign", args: ["--force", "--deep", "--sign", "-", bundle] });

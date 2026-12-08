@@ -2,7 +2,7 @@ import { runMain } from "@r_masseater/node-repo/node-main";
 import { mustSucceed } from "@r_masseater/node-repo/process";
 import { Effect, Path } from "effect";
 
-import { CLAP, bundlesWith, repositoryRoot } from "#/shared/lib/bundled.ts";
+import { CLAP, bundlesWith, repositoryRoot } from "#/bundled.ts";
 
 export const runClapValidator = (): void => {
   runMain("pod-rattle-clap-validator")(
