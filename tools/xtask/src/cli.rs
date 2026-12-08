@@ -1,6 +1,6 @@
 use std::process::ExitCode;
 
-use crate::entities::plugin;
+use crate::plugin;
 
 pub fn run() -> ExitCode {
     if let Err(error) = nice_plug_xtask::chdir_workspace_root() {

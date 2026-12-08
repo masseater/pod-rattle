@@ -1,4 +1,4 @@
-use crate::entities::rattle::{AutoShake, Engine, Params, Snapshot};
+use crate::rattle::{AutoShake, Engine, Params, Snapshot};
 
 const STILL: AutoShake = AutoShake {
     on: false,

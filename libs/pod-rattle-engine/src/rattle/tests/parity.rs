@@ -1,4 +1,4 @@
-use crate::entities::rattle::{AutoShake, Engine, Params};
+use crate::rattle::{AutoShake, Engine, Params};
 use serde::Deserialize;
 use std::path::PathBuf;
 

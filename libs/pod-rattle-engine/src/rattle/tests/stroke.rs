@@ -1,4 +1,4 @@
-use crate::entities::rattle::{AutoShake, Engine, Params};
+use crate::rattle::{AutoShake, Engine, Params};
 
 fn energy(engine: &mut Engine, seconds: f64) -> f64 {
     let mut left = vec![0.0; (engine.sample_rate() * seconds) as usize];

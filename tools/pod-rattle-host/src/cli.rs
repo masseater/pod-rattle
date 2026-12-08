@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use crate::features::compare_renders::{SCENARIOS, run};
+use crate::compare_renders::{SCENARIOS, run};
 
 pub fn run_all() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
