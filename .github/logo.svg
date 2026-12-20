@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Pod Rattle">
+  <rect width="128" height="128" rx="28" fill="#33402b"/>
+  <path d="M20 24H108" stroke="#efe6cf" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#efe6cf" stroke-width="2.5" stroke-linecap="round">
+    <path d="M40 24L29 67"/>
+    <path d="M64 24V73"/>
+    <path d="M88 24V65"/>
+  </g>
+  <g fill="#d98b3a">
+    <path id="pod" d="M0 -17C11 -9 11 9 0 19C-11 9 -11 -9 0 -17Z" transform="translate(24 83) rotate(18)"/>
+    <path d="M0 -17C11 -9 11 9 0 19C-11 9 -11 -9 0 -17Z" transform="translate(64 90)"/>
+    <path d="M0 -17C11 -9 11 9 0 19C-11 9 -11 -9 0 -17Z" transform="translate(88 82)"/>
+  </g>
+  <g fill="none" stroke="#efe6cf" stroke-width="3" stroke-linecap="round">
+    <path d="M41 78Q44 88 41 98"/>
+    <path d="M34 74Q39 88 34 102"/>
+  </g>
+</svg>
