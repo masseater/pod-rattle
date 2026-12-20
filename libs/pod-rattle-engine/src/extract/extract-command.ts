@@ -2,7 +2,7 @@ import { runMain } from "@r_masseater/node-repo/node-main";
 import { Effect, FileSystem, Option, Schema, String as Str, pipe } from "effect";
 
 /** @hime5 pod-rattle-engine.extract-command.page */
-const PAGE = "../../apps/labs/pages/pod-rattle/index.html";
+const PAGE = "page/index.html";
 
 /** @hime5 pod-rattle-engine.extract-command.output-dir */
 const OUTPUT_DIR = "generated";
