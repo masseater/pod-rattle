@@ -29,9 +29,6 @@ catalogs:
 overrides:
   vite@*: "catalog:" # exit: unused
   glob@<=14.0.5: ^14.0.6 # exit: unused
-peerDependencyRules:
-  allowAny:
-    - vite
 allowBuilds:
   "@r_masseater/vite-plus-adopt": true
 permissions:
