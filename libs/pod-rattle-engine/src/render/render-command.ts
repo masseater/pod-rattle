@@ -1,5 +1,5 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Effect, FileSystem, Schema, pipe } from "effect";
+import { Command } from "effect/cli";
 import type { PlatformError } from "effect/PlatformError";
 
 import { createEngine } from "#engine";
@@ -119,9 +119,10 @@ const program = Effect.gen(function* renderReference() {
   yield* Effect.forEach(scenarios, write(fileSystem), { concurrency: 1, discard: true });
 });
 
-export const runRender = (): void => {
-  program.pipe(
-    Effect.withSpan("pod-rattle-engine.parity.render"),
-    runMain("pod-rattle-engine-render"),
-  );
-};
+/**
+ * @hime5 pod-rattle-engine.render-command.command
+ * @internal
+ */
+export const command = Command.make("pod-rattle-engine-render", {}, () =>
+  program.pipe(Effect.withSpan("pod-rattle-engine.parity.render")),
+);

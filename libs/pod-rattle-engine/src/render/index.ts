@@ -1,1 +1,1 @@
-export { runRender } from "./render-command.ts";
+export { command } from "./render-command.ts";

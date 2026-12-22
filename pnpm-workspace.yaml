@@ -12,8 +12,8 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
-  "@r_masseater/msch": 0.195.0
-  "@r_masseater/node-repo": 0.17.0
+  "@r_masseater/msch": 0.199.1
+  "@r_masseater/node-repo": 0.20.0
   "@types/node": 26.6.12
   oxlint-tsgolint: 7.1.2000
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
@@ -29,14 +29,10 @@ catalogs:
 overrides:
   vite@*: "catalog:" # exit: unused
   glob@<=14.0.5: ^14.0.6 # exit: unused
-allowBuilds:
-  "@r_masseater/vite-plus-adopt": true
 permissions:
   "@r_masseater/msch":
     skills: true
   "@r_masseater/node-repo":
-    skills: true
-  "@r_masseater/vite-plus-adopt":
     skills: true
   fallow:
     skills: true

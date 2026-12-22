@@ -1,7 +1,6 @@
-import { enableCompileCache } from "node:module";
+#!/usr/bin/env node
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
+import manifest from "#package.json" with { type: "json" };
 
-const { runClapValidator } = await import("#/clap-validator-command.ts");
-
-runClapValidator();
+start(manifest, import("#/clap-validator-command.ts"));

@@ -9,7 +9,8 @@
     "#engine": {
       "types": "./engine.gen.d.ts",
       "default": "./generated/engine.js"
-    }
+    },
+    "#package.json": "./package.json"
   },
   "dependencies": {
     "@r_masseater/node-repo": "catalog:"
