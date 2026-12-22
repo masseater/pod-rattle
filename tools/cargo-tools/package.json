@@ -1,5 +1,5 @@
 {
-  "name": "@masseater.dev/cargo-tools",
+  "name": "cargo-tools",
   "version": "0.0.0",
   "private": true,
   "description": "Builds the Rust command-line tools the repository's tasks use, such as clap-validator and gungraun-runner.",

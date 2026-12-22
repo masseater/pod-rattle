@@ -1,4 +1,4 @@
-# @masseater.dev/pod-rattle-engine
+# pod-rattle-engine
 
 This workspace is the Pod Rattle sound engine, written in Rust.
 

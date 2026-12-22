@@ -21,7 +21,7 @@ export default defineConfig({
       "release:linux": {
         command:
           "node bin/bundle.ts && node bin/pluginval.ts && node bin/host.ts && node bin/clap-validator.ts && node bin/archive.ts linux-x86_64",
-        dependsOn: ["@masseater.dev/cargo-tools#build"],
+        dependsOn: ["cargo-tools#build"],
         cache: false,
       },
       "release:windows": {
@@ -32,7 +32,7 @@ export default defineConfig({
       "release:macos": {
         command:
           "node bin/bundle.ts && node bin/codesign.ts && node bin/pluginval.ts && node bin/host.ts && node bin/clap-validator.ts && node bin/archive.ts macos-universal",
-        dependsOn: ["@masseater.dev/cargo-tools#build"],
+        dependsOn: ["cargo-tools#build"],
         cache: false,
       },
     },
