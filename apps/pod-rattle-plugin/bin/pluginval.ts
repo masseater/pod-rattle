@@ -1,7 +1,6 @@
-import { enableCompileCache } from "node:module";
+#!/usr/bin/env node
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
+import manifest from "#package.json" with { type: "json" };
 
-const { runPluginval } = await import("#/pluginval-command.ts");
-
-runPluginval();
+start(manifest, import("#/pluginval-command.ts"));

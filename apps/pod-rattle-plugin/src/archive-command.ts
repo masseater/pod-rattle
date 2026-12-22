@@ -1,5 +1,4 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
-import { mustSucceed } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Effect, FileSystem, Path, String as Str, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
@@ -10,8 +9,11 @@ const OUTPUT = "release-assets";
 
 const slugOf = (name: string): string => pipe(name, Str.toLowerCase, Str.replaceAll(" ", "-"));
 
-/** @hime5 pod-rattle-plugin.archive-command.command */
-const command = Command.make(
+/**
+ * @hime5 pod-rattle-plugin.archive-command.command
+ * @internal
+ */
+export const command = Command.make(
   "pod-rattle-archive",
   { platform: Argument.String("platform") },
   ({ platform }) =>
@@ -28,14 +30,9 @@ const command = Command.make(
           const zip = path.join(output, `${slugOf(name)}-${platform}.zip`);
           const cwd = path.dirname(vst3);
           const pair = [`${name}${VST3}`, `${name}${CLAP}`];
-          return mustSucceed({ command: "7z", args: ["a", "-tzip", zip, ...pair], cwd });
+          return run("7z", ["a", "-tzip", zip, ...pair], { cwd, show: true });
         },
         { concurrency: 1, discard: true },
       );
     }),
 );
-
-export const runArchive = (): void => {
-  const program = Command.run(command, { version: "0.0.0" });
-  runMain("pod-rattle-archive")(program);
-};

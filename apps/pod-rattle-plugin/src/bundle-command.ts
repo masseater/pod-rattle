@@ -1,5 +1,5 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
 import { Match, pipe } from "effect";
+import { Command } from "effect/cli";
 
 import { cargo } from "#/bundled.ts";
 
@@ -10,6 +10,10 @@ const task = pipe(
   Match.orElse(() => "bundle-all"),
 );
 
-export const runBundle = (): void => {
-  runMain("pod-rattle-bundle")(cargo(["--package", "xtask", "--release", "--", task, "--release"]));
-};
+/**
+ * @hime5 pod-rattle-plugin.bundle-command.command
+ * @internal
+ */
+export const command = Command.make("pod-rattle-bundle", {}, () =>
+  cargo(["--package", "xtask", "--release", "--", task, "--release"]),
+);

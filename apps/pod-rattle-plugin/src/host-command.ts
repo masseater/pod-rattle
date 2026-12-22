@@ -1,16 +1,18 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
 import { Effect } from "effect";
+import { Command } from "effect/cli";
 
 import { VST3, bundlesWith, cargo } from "#/bundled.ts";
 
 const render = (bundle: string): ReturnType<typeof cargo> =>
   cargo(["--package", "pod-rattle-host", "--release", "--", bundle, "release-reports/host"]);
 
-export const runHost = (): void => {
-  runMain("pod-rattle-host")(
-    Effect.gen(function* host() {
-      const bundles = yield* bundlesWith(VST3);
-      yield* Effect.forEach(bundles, render, { concurrency: 1, discard: true });
-    }),
-  );
-};
+/**
+ * @hime5 pod-rattle.host-command.command
+ * @internal
+ */
+export const command = Command.make("pod-rattle-host", {}, () =>
+  Effect.gen(function* host() {
+    const bundles = yield* bundlesWith(VST3);
+    yield* Effect.forEach(bundles, render, { concurrency: 1, discard: true });
+  }),
+);

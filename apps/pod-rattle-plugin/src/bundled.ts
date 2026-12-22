@@ -1,11 +1,11 @@
-import { mustSucceed, outputOf } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Array as Arr, Effect, FileSystem, Order, Path, String as Str, pipe } from "effect";
 
 /**
  * @hime5 pod-rattle-plugin.bundled.repository-root
  * @internal
  */
-export const repositoryRoot = outputOf({ command: "git", args: ["rev-parse", "--show-toplevel"] });
+export const repositoryRoot = run("git", ["rev-parse", "--show-toplevel"]);
 
 /**
  * @hime5 pod-rattle-plugin.bundled.vst3
@@ -43,5 +43,5 @@ export const bundlesWith = Effect.fn(function* bundlesWith(extension: string) {
 });
 
 /** @internal */
-export const cargo = (args: readonly string[]): ReturnType<typeof mustSucceed> =>
-  mustSucceed({ command: "cargo", args: ["run", ...args] });
+export const cargo = (args: readonly string[]): ReturnType<typeof run> =>
+  run("cargo", ["run", ...args], { show: true });

@@ -1,1 +1,1 @@
-export { runBuild } from "./build-command.ts";
+export { command } from "./build-command.ts";

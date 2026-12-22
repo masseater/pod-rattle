@@ -2,7 +2,7 @@
 
 ![Pod Rattle logo](.github/logo.svg)
 
-Pod Rattle is a [VST3](https://www.steinberg.net/vst3/) and [CLAP](https://cleveraudio.org/) instrument that sounds a rattle of seed pods hanging on strings, with no samples: the pods collide in a 3D rigid-body simulation, and each collision rings a bank of resonant modes tuned to the material. Download the plugins from the Releases page of this repository, or play the same instrument in the browser at [masseater.dev](https://masseater.dev).
+Pod Rattle is a [VST3](https://www.steinberg.net/vst3/) and [CLAP](https://cleveraudio.org/) instrument that sounds a rattle of seed pods hanging on strings, with no samples: the pods collide in a 3D rigid-body simulation, and each collision rings a bank of resonant modes tuned to the material. Download the plugins from the Releases page of this repository, or play the same instrument in the browser on [masseater.dev](https://masseater.dev/pod-rattle/).
 
 The plugins are written in Rust with [nice-plug](https://codeberg.org/RustAudio/nice-plug).
 

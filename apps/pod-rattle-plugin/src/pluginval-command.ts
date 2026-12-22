@@ -1,6 +1,6 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
-import { mustSucceed } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Effect, FileSystem, Layer, Match, pipe } from "effect";
+import { Command } from "effect/cli";
 import { Digest } from "effect/crypto";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 
@@ -21,14 +21,14 @@ const STRICTNESS = "10";
 /** @hime5 pod-rattle-plugin.pluginval-command.report */
 const REPORT = "release-reports/pluginval";
 
-/** @hime5 pod-rattle-plugin.pluginval-command.command */
-type Command = readonly [string, ...string[]];
+/** @hime5 pod-rattle-plugin.pluginval-command.launch */
+type Launch = readonly [string, ...string[]];
 
 /** @hime5 pod-rattle-plugin.pluginval-command.release-spec */
-type Release = Readonly<{ asset: string; sha256: string; extract: Command; command: Command }>;
+type Release = Readonly<{ asset: string; sha256: string; extract: Launch; command: Launch }>;
 
 /** @hime5 pod-rattle-plugin.pluginval-command.unzip */
-const UNZIP: Command = ["unzip", "-q", ARCHIVE];
+const UNZIP: Launch = ["unzip", "-q", ARCHIVE];
 
 /** @hime5 pod-rattle-plugin.pluginval-command.linux */
 const LINUX: Release = {
@@ -83,25 +83,28 @@ const download = Effect.gen(function* download() {
   const bytes = yield* verified;
   yield* fileSystem.writeFile(ARCHIVE, bytes);
   const [command, ...args] = release.extract;
-  return yield* mustSucceed({ command, args });
+  return yield* run(command, args, { show: true });
 });
 
-const validate = (bundle: string): ReturnType<typeof mustSucceed> => {
+const validate = (bundle: string): ReturnType<typeof run> => {
   const [command, ...prefix] = release.command;
   const options = ["--strictness-level", STRICTNESS, "--validate-in-process"];
-  return mustSucceed({
+  return run(
     command,
-    args: [...prefix, ...options, "--timeout-ms", TIMEOUT_MS, "--output-dir", REPORT, bundle],
-  });
-};
-
-export const runPluginval = (): void => {
-  runMain("pod-rattle-pluginval")(
-    Effect.gen(function* pluginval() {
-      const http = yield* Layer.build(Layer.mergeAll(FetchHttpClient.layer, Digest.layerWebCrypto));
-      yield* download.pipe(Effect.provideContext(http));
-      const bundles = yield* bundlesWith(VST3);
-      yield* Effect.forEach(bundles, validate, { concurrency: 1, discard: true });
-    }).pipe(Effect.scoped),
+    [...prefix, ...options, "--timeout-ms", TIMEOUT_MS, "--output-dir", REPORT, bundle],
+    { show: true },
   );
 };
+
+/**
+ * @hime5 pod-rattle-plugin.pluginval-command.command
+ * @internal
+ */
+export const command = Command.make("pod-rattle-pluginval", {}, () =>
+  Effect.gen(function* pluginval() {
+    const http = yield* Layer.build(Layer.mergeAll(FetchHttpClient.layer, Digest.layerWebCrypto));
+    yield* download.pipe(Effect.provideContext(http));
+    const bundles = yield* bundlesWith(VST3);
+    yield* Effect.forEach(bundles, validate, { concurrency: 1, discard: true });
+  }).pipe(Effect.scoped),
+);

@@ -1,1 +1,1 @@
-export { runExtract } from "./extract-command.ts";
+export { command } from "./extract-command.ts";
