@@ -1,4 +1,4 @@
-# @masseater.dev/cargo-tools
+# cargo-tools
 
 This workspace builds the Rust command-line tools that tasks in this repository run, such as `clap-validator` and `gungraun-runner`.
 

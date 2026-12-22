@@ -1,5 +1,5 @@
 {
-  "name": "@masseater.dev/xtask",
+  "name": "xtask",
   "version": "0.0.0",
   "private": true,
   "description": "Bundles the Rust audio plugin for release.",
