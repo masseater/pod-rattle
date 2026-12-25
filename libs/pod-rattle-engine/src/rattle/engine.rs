@@ -202,11 +202,11 @@ impl Engine {
         }
     }
 
-    pub fn set_auto(&mut self, auto: AutoShake) {
+    pub const fn set_auto(&mut self, auto: AutoShake) {
         self.auto = auto;
     }
 
-    pub fn set_position(&mut self, x: f64, y: f64, z: f64) {
+    pub const fn set_position(&mut self, x: f64, y: f64, z: f64) {
         self.position = [
             x.clamp(HAND_X.0, HAND_X.1),
             y.clamp(HAND_Y.0, HAND_Y.1),

@@ -126,7 +126,7 @@ impl EditorView {
         });
     }
 
-    pub fn show(&mut self, ui: &mut egui::Ui, setter: &ParamSetter) {
+    pub fn show(&mut self, ui: &mut egui::Ui, setter: &ParamSetter<'_>) {
         let (params, state) = (&self.params, &mut self.state);
         if let Ok(mut output) = self.telemetry.snapshot.lock() {
             state.snapshot = *output.read();
@@ -193,7 +193,7 @@ pub fn create(params: Arc<RattleParams>, telemetry: Arc<Telemetry>) -> Option<Ra
     )
 }
 
-fn header(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter) {
+fn header(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter<'_>) {
     ui.horizontal_centered(|ui| {
         ui.label(
             egui::RichText::new("POD RATTLE")
@@ -213,7 +213,7 @@ fn header(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter) {
 fn material_button(
     ui: &mut egui::Ui,
     params: &RattleParams,
-    setter: &ParamSetter,
+    setter: &ParamSetter<'_>,
     material: Material,
 ) {
     let fields = params.material_fields(material);
@@ -241,7 +241,7 @@ struct Section<'a> {
 }
 
 impl Section<'_> {
-    fn cells(&self, ui: &mut egui::Ui, count: usize) -> impl Iterator<Item = Rect> + use<> {
+    fn cells(&self, ui: &egui::Ui, count: usize) -> impl Iterator<Item = Rect> + use<> {
         let painter = ui.painter();
         painter.rect(
             self.rect,
@@ -270,7 +270,7 @@ fn place<R>(ui: &mut egui::Ui, rect: Rect, add: impl FnOnce(&mut egui::Ui) -> R)
         .inner
 }
 
-fn rail(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter) {
+fn rail(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter<'_>) {
     let area = ui.max_rect();
     let height = (area.height() - GAP * 3.0) / 4.0;
     let row = |i: usize| {
@@ -342,7 +342,7 @@ fn arc(center: Pos2, radius: f32, from: f32, to: f32) -> Vec<Pos2> {
         .collect()
 }
 
-fn knob(ui: &mut egui::Ui, param: &impl Param, setter: &ParamSetter) -> Response {
+fn knob(ui: &mut egui::Ui, param: &impl Param, setter: &ParamSetter<'_>) -> Response {
     let (rect, response) = ui.allocate_exact_size(CELL, Sense::click_and_drag());
     let id = response.id;
     let normalized = param.unmodulated_normalized_value();
@@ -423,7 +423,7 @@ fn knob(ui: &mut egui::Ui, param: &impl Param, setter: &ParamSetter) -> Response
     response
 }
 
-fn power(ui: &mut egui::Ui, param: &BoolParam, setter: &ParamSetter) -> Response {
+fn power(ui: &mut egui::Ui, param: &BoolParam, setter: &ParamSetter<'_>) -> Response {
     let (rect, response) = ui.allocate_exact_size(CELL, Sense::click());
     let on = param.value();
     if response.clicked() {
@@ -465,7 +465,12 @@ fn power(ui: &mut egui::Ui, param: &BoolParam, setter: &ParamSetter) -> Response
     response
 }
 
-fn stage(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter, state: &mut EditorState) {
+fn stage(
+    ui: &mut egui::Ui,
+    params: &RattleParams,
+    setter: &ParamSetter<'_>,
+    state: &mut EditorState,
+) {
     let (response, painter) = ui.allocate_painter(ui.available_size(), Sense::drag());
     let view = View::new(response.rect);
     let s = &state.snapshot;
@@ -529,7 +534,7 @@ fn draw(painter: &egui::Painter, view: &View, s: &Snapshot) {
     let knot = view.project(s.hand[0], s.hand[1], s.hand[2]);
     let rope = Stroke::new(3.2_f32, JUTE);
     painter.line_segment([Pos2::new(knot.x, view.rect.top()), knot], rope);
-    painter.add(egui::Shape::ellipse_filled(knot, Vec2::new(7.0, 9.0), JUTE));
+    painter.add(Shape::ellipse_filled(knot, Vec2::new(7.0, 9.0), JUTE));
 
     let pods = &s.pods[..s.count];
     let mut order: [usize; pod_rattle_engine::MAX_PODS] = std::array::from_fn(|i| i);
@@ -559,7 +564,7 @@ fn draw(painter: &egui::Painter, view: &View, s: &Snapshot) {
             radius * 0.45,
             rgb(base, shade * 1.25).gamma_multiply(0.6),
         );
-        painter.add(egui::Shape::ellipse_filled(
+        painter.add(Shape::ellipse_filled(
             center,
             Vec2::new(radius * 0.86, radius * 0.28),
             rgb(base, shade * 0.45),

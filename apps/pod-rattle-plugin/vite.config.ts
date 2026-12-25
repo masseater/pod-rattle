@@ -11,7 +11,7 @@ export default defineConfig({
   run: {
     tasks: {
       "cargo-test": {
-        command: "cargo test -p pod_rattle",
+        command: "cargo nextest run -p pod_rattle --no-tests=pass",
         cache,
       },
       bundle: {
