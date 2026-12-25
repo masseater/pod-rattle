@@ -19,7 +19,7 @@ export default defineConfig({
       },
       "cargo-test": {
         command:
-          'cargo test -p pod-rattle-engine && GUNGRAUN_RUNNER="$PWD/../../tools/cargo-tools/target/release/gungraun-runner" cargo bench -p pod-rattle-engine --bench instructions',
+          'cargo nextest run -p pod-rattle-engine --no-tests=pass && GUNGRAUN_RUNNER="$PWD/../../tools/cargo-tools/target/release/gungraun-runner" cargo bench -p pod-rattle-engine --bench instructions',
         dependsOn: ["render", "cargo-tools#build"],
         cache,
       },

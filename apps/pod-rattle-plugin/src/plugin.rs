@@ -52,11 +52,11 @@ impl Plugin for PodRattle {
     type BackgroundTask = ();
 
     fn params(&self) -> Arc<dyn Params> {
-        self.params.clone()
+        Arc::<RattleParams>::clone(&self.params)
     }
 
     fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Self::Editor> {
-        edit_rattle::create(self.params.clone(), self.telemetry.clone())
+        edit_rattle::create(Arc::clone(&self.params), Arc::clone(&self.telemetry))
     }
 
     fn activate(
@@ -87,8 +87,8 @@ impl Plugin for PodRattle {
 
     fn process(
         &mut self,
-        buffer: &mut Buffer,
-        _aux: &mut AuxiliaryBuffers,
+        buffer: &mut Buffer<'_>,
+        _aux: &mut AuxiliaryBuffers<'_>,
         context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
         let Some(engine) = self.engine.as_mut() else {

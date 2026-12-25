@@ -11,7 +11,7 @@ export default defineConfig({
   run: {
     tasks: {
       "cargo-test": {
-        command: "cargo test -p pod-rattle-host",
+        command: "cargo nextest run -p pod-rattle-host --no-tests=pass",
         cache,
       },
       host: {

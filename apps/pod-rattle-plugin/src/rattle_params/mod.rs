@@ -52,7 +52,7 @@ fn decimals(places: usize, scale: f32) -> Arc<dyn Fn(f32) -> String + Send + Syn
         let text = format!("{:.places$}", v * scale);
         text.strip_prefix("-")
             .filter(|digits| digits.chars().all(|c| c == '0' || c == '.'))
-            .map_or(text.clone(), str::to_owned)
+            .map_or_else(|| text.clone(), str::to_owned)
     })
 }
 
@@ -147,7 +147,7 @@ impl RattleParams {
         [&self.hand_x, &self.hand_y, &self.hand_z].map(|p| f64::from(p.value()))
     }
 
-    pub fn material_fields(&self, material: Material) -> [(&FloatParam, f32); 8] {
+    pub const fn material_fields(&self, material: Material) -> [(&FloatParam, f32); 8] {
         let p = material.params();
         [
             (&self.material, p.material as f32),

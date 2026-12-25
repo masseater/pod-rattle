@@ -24,6 +24,10 @@ impl Host {
     }
 }
 
+#[expect(
+    unsafe_code,
+    reason = "nice-plug declares the parameter callbacks unsafe"
+)]
 impl GuiContextInner for Host {
     fn plugin_api(&self) -> PluginApi {
         PluginApi::Clap
@@ -76,13 +80,13 @@ fn fixture() -> Fixture {
 }
 
 fn harness(f: &Fixture) -> Harness<'static, EditorView> {
-    let gui = GuiContext::new(f.host.clone());
+    let gui = GuiContext::new(Arc::<Host>::clone(&f.host));
     let mut harness = Harness::builder()
         .with_size(Vec2::new(EDITOR_SIZE.width, EDITOR_SIZE.height))
         .with_context_setup(EditorView::style)
         .build_ui_state(
             move |ui, view: &mut EditorView| view.show(ui, &gui.param_setter()),
-            EditorView::new(f.params.clone(), f.telemetry.clone()),
+            EditorView::new(Arc::clone(&f.params), Arc::clone(&f.telemetry)),
         );
     harness.run();
     harness
