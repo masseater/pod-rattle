@@ -3961,9 +3961,9 @@ dependencies = [
 
 [[package]]
 name = "vst3-host"
-version = "0.13.0"
+version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "31c39b103ed81fb1f41fe392aedf29182f3f581a0962dd5b0f520671e4c53f14"
+checksum = "791124a9066dca5ef1712efb9a91d6504805716f0e52da209f8494d4c08618fc"
 dependencies = [
  "core-foundation 0.10.1",
  "crossbeam-queue",
