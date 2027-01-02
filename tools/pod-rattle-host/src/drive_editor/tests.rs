@@ -102,9 +102,9 @@ fn drag(harness: &mut Harness<'_, EditorView>, from: Pos2, to: Pos2) {
         modifiers: Modifiers::NONE,
     });
     harness.run();
-    for step in 1..=4 {
+    for step in 1..=4_u8 {
         harness.event(Event::PointerMoved(
-            from + (to - from) * (step as f32 / 4.0),
+            from + (to - from) * (f32::from(step) / 4.0),
         ));
         harness.run();
     }

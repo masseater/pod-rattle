@@ -11,6 +11,7 @@ use nice_plug_egui::{
     EguiEditor, EguiEditorState, EguiNiceSettings, Frame, NiceEguiApp, RepaintNotifier,
     create_egui_editor,
 };
+use pod_rattle_engine::number::{narrow, real, whole};
 use pod_rattle_engine::{Material, Snapshot};
 use std::f32::consts::PI;
 use std::sync::Arc;
@@ -257,11 +258,13 @@ impl Section<'_> {
             FontId::proportional(10.0),
             MUTED,
         );
-        let width = CELL.x * count as f32;
+        let width = CELL.x * narrow(real(count));
         let left = self.rect.center().x - width / 2.0;
         let top =
             self.rect.top() + SECTION_TITLE + (self.rect.height() - SECTION_TITLE - CELL.y) / 2.0;
-        (0..count).map(move |i| Rect::from_min_size(Pos2::new(left + CELL.x * i as f32, top), CELL))
+        (0..count).map(move |i| {
+            Rect::from_min_size(Pos2::new(left + CELL.x * narrow(real(i)), top), CELL)
+        })
     }
 }
 
@@ -275,7 +278,7 @@ fn rail(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter<'_>) {
     let height = (area.height() - GAP * 3.0) / 4.0;
     let row = |i: usize| {
         Rect::from_min_size(
-            area.left_top() + Vec2::new(0.0, (height + GAP) * i as f32),
+            area.left_top() + Vec2::new(0.0, (height + GAP) * narrow(real(i))),
             Vec2::new(area.width(), height),
         )
     };
@@ -314,11 +317,11 @@ fn rail(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter<'_>) {
     place(ui, cells[2], |ui| knob(ui, &params.amp, setter));
     let bottom = row(3);
     let half = (bottom.width() - GAP) / 2.0;
-    let shape = Section {
+    let form = Section {
         rect: Rect::from_min_size(bottom.left_top(), Vec2::new(half, height)),
         title: "SHAPE",
     };
-    let cells: Vec<Rect> = shape.cells(ui, 2).collect();
+    let cells: Vec<Rect> = form.cells(ui, 2).collect();
     place(ui, cells[0], |ui| knob(ui, &params.count, setter));
     place(ui, cells[1], |ui| knob(ui, &params.len, setter));
     let output = Section {
@@ -333,10 +336,12 @@ fn rail(ui: &mut egui::Ui, params: &RattleParams, setter: &ParamSetter<'_>) {
 }
 
 fn arc(center: Pos2, radius: f32, from: f32, to: f32) -> Vec<Pos2> {
-    let steps = ((to - from).abs() / SWEEP * 48.0).ceil().max(2.0) as usize;
+    let steps = whole(f64::from(
+        ((to - from).abs() / SWEEP * 48.0).ceil().max(2.0),
+    ));
     (0..=steps)
         .map(|i| {
-            let a = from + (to - from) * i as f32 / steps as f32;
+            let a = from + (to - from) * narrow(real(i)) / narrow(real(steps));
             center + Vec2::new(a.cos(), a.sin()) * radius
         })
         .collect()
@@ -526,7 +531,9 @@ fn tint(material: f32) -> [f32; 3] {
 }
 
 fn rgb(c: [f32; 3], shade: f32) -> Color32 {
-    let [r, g, b] = c.map(|v| (v * shade).clamp(0.0, 255.0) as u8);
+    let [r, g, b] = c.map(|v| {
+        u8::try_from(whole(f64::from((v * shade).clamp(0.0, 255.0)))).expect("255 までに収めてある")
+    });
     Color32::from_rgb(r, g, b)
 }
 

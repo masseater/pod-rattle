@@ -1,4 +1,5 @@
 use nice_plug::prelude::*;
+use pod_rattle_engine::number::narrow;
 use pod_rattle_engine::{AutoShake, HAND_X, HAND_Y, HAND_Z, Material, Params as EngineParams};
 use std::sync::Arc;
 
@@ -44,7 +45,7 @@ const FINE_STEP: f32 = 0.001;
 const STEP: f32 = 0.01;
 
 fn linear(name: &str, default: f64, min: f32, max: f32, step: f32) -> FloatParam {
-    FloatParam::new(name, default as f32, FloatRange::Linear { min, max }).with_step_size(step)
+    FloatParam::new(name, narrow(default), FloatRange::Linear { min, max }).with_step_size(step)
 }
 
 fn decimals(places: usize, scale: f32) -> Arc<dyn Fn(f32) -> String + Send + Sync> {
@@ -61,7 +62,7 @@ fn two_decimals() -> Arc<dyn Fn(f32) -> String + Send + Sync> {
 }
 
 fn hand(name: &str, (min, max): (f64, f64)) -> FloatParam {
-    linear(name, 0.0, min as f32, max as f32, FINE_STEP)
+    linear(name, 0.0, narrow(min), narrow(max), FINE_STEP)
         .with_unit(" cm")
         .with_value_to_string(decimals(1, 100.0))
         .with_string_to_value(Arc::new(|s| {
@@ -90,7 +91,11 @@ impl Default for RattleParams {
             hi_decay: linear("High ring", p.hi_decay, 0.4, 3.0, STEP)
                 .with_value_to_string(two_decimals()),
             hard: linear("Contact", p.hard, 0.2, 8.0, STEP).with_value_to_string(two_decimals()),
-            count: IntParam::new("Pods", p.count as i32, IntRange::Linear { min: 4, max: 48 }),
+            count: IntParam::new(
+                "Pods",
+                i32::try_from(p.count).expect("実の数は 48 までしかない"),
+                IntRange::Linear { min: 4, max: 48 },
+            ),
             len: linear("String", p.len, 0.5, 1.6, STEP).with_value_to_string(two_decimals()),
             auto: BoolParam::new("Auto shake", false),
             rate: linear("Shake rate", auto.rate, 0.5, 7.0, STEP)
@@ -121,7 +126,7 @@ impl Default for RattleParams {
 impl RattleParams {
     pub fn engine_params(&self) -> EngineParams {
         EngineParams {
-            count: self.count.value() as usize,
+            count: usize::try_from(self.count.value()).expect("実の数は 4 以上に限ってある"),
             material: f64::from(self.material.value()),
             pitch: f64::from(self.pitch.value()),
             decay: f64::from(self.decay.value()),
@@ -147,17 +152,17 @@ impl RattleParams {
         [&self.hand_x, &self.hand_y, &self.hand_z].map(|p| f64::from(p.value()))
     }
 
-    pub const fn material_fields(&self, material: Material) -> [(&FloatParam, f32); 8] {
+    pub fn material_fields(&self, material: Material) -> [(&FloatParam, f32); 8] {
         let p = material.params();
         [
-            (&self.material, p.material as f32),
-            (&self.decay, p.decay as f32),
-            (&self.pitch, p.pitch as f32),
-            (&self.rest, p.rest as f32),
-            (&self.bright, p.bright as f32),
-            (&self.spread, p.spread as f32),
-            (&self.hi_decay, p.hi_decay as f32),
-            (&self.hard, p.hard as f32),
+            (&self.material, narrow(p.material)),
+            (&self.decay, narrow(p.decay)),
+            (&self.pitch, narrow(p.pitch)),
+            (&self.rest, narrow(p.rest)),
+            (&self.bright, narrow(p.bright)),
+            (&self.spread, narrow(p.spread)),
+            (&self.hi_decay, narrow(p.hi_decay)),
+            (&self.hard, narrow(p.hard)),
         ]
     }
 }

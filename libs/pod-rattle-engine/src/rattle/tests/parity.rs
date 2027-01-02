@@ -1,3 +1,4 @@
+use crate::number::{real, whole};
 use crate::rattle::{AutoShake, Engine, Params};
 use serde::Deserialize;
 use std::path::PathBuf;
@@ -86,7 +87,7 @@ fn render(s: &Scenario) -> Vec<f64> {
             amp: s.auto.amp,
         },
     );
-    let total = (s.sample_rate * s.seconds).round() as usize;
+    let total = whole((s.sample_rate * s.seconds).round());
     let mut out = Vec::with_capacity(total * 2);
     let mut pos = 0;
     while pos < total {
@@ -94,7 +95,7 @@ fn render(s: &Scenario) -> Vec<f64> {
             let at = match e {
                 Event::Target { at, .. } | Event::Params { at, .. } => *at,
             };
-            let sample = (at * s.sample_rate).round() as usize;
+            let sample = whole((at * s.sample_rate).round());
             if sample < pos || sample >= pos + BLOCK {
                 continue;
             }
@@ -138,7 +139,7 @@ fn reference(name: &str) -> Vec<f64> {
 }
 
 fn rms(x: &[f64]) -> f64 {
-    (x.iter().map(|v| v * v).sum::<f64>() / x.len() as f64).sqrt()
+    (x.iter().map(|v| v * v).sum::<f64>() / real(x.len())).sqrt()
 }
 
 const EXACT_SECONDS: f64 = 0.25;
@@ -156,12 +157,12 @@ fn matches_web_engine() {
         let ours = render(s);
         let theirs = reference(&s.name);
         assert_eq!(ours.len(), theirs.len(), "{}", s.name);
-        let exact = (s.sample_rate * EXACT_SECONDS) as usize * 2;
+        let exact = whole(s.sample_rate * EXACT_SECONDS) * 2;
         let first_diff = ours
             .iter()
             .zip(&theirs)
             .position(|(a, b)| (a - b).abs() > EXACT_TOLERANCE);
-        let window = (s.sample_rate * RMS_WINDOW_SECONDS) as usize * 2;
+        let window = whole(s.sample_rate * RMS_WINDOW_SECONDS) * 2;
         let ratios: Vec<f64> = ours
             .chunks(window)
             .zip(theirs.chunks(window))
@@ -170,7 +171,7 @@ fn matches_web_engine() {
         println!(
             "{}: identical for {:.3} s, RMS ratio per {RMS_WINDOW_SECONDS} s {ratios:.2?}",
             s.name,
-            first_diff.map_or(s.seconds, |i| i as f64 / 2.0 / s.sample_rate),
+            first_diff.map_or(s.seconds, |i| real(i) / 2.0 / s.sample_rate),
         );
         assert!(
             first_diff.is_none_or(|i| i >= exact),

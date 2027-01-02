@@ -2,6 +2,7 @@ use std::f64::consts::{PI, TAU};
 
 use super::params::{AutoShake, HAND_X, HAND_Y, HAND_Z, MAX_PODS, MODES, Params};
 use super::view::{Info, PodView, Snapshot};
+use crate::number::{narrow, real, whole};
 
 const RING: usize = 128;
 const RING_MASK: usize = RING - 1;
@@ -38,7 +39,7 @@ struct Pod {
     size: f64,
     tune: f64,
     pan: [f64; 2],
-    active: i64,
+    active: usize,
     flash: f32,
 }
 
@@ -121,7 +122,7 @@ impl Engine {
     pub fn new(sample_rate: f64, params: Params, auto: AutoShake) -> Self {
         let mut engine = Self {
             sample_rate,
-            dt: SUBSTEPS as f64 / sample_rate,
+            dt: real(SUBSTEPS) / sample_rate,
             params,
             auto,
             phase: 0.0,
@@ -296,15 +297,15 @@ impl Engine {
     }
 
     fn retune(&mut self) {
-        let p = self.params;
-        let mt = p.material;
+        let params = self.params;
+        let mt = params.material;
         let sr = self.sample_rate;
-        self.f0 = p.pitch * log_lerp(2300.0, 1700.0, mt);
-        self.t60 = log_lerp(0.022, 2.4, mt) * p.decay;
-        self.stiffness = log_lerp(2.5e9, 1.1e11, mt) * p.hard;
+        self.f0 = params.pitch * log_lerp(2300.0, 1700.0, mt);
+        self.t60 = log_lerp(0.022, 2.4, mt) * params.decay;
+        self.stiffness = log_lerp(2.5e9, 1.1e11, mt) * params.hard;
         self.material_gain = log_lerp(28.0, 3.0, mt);
-        let power = lerp(1.7, 0.45, mt) / p.hi_decay;
-        let tilt = (lerp(0.95, 0.3, mt) - p.bright).max(-0.5);
+        let power = lerp(1.7, 0.45, mt) / params.hi_decay;
+        let tilt = (lerp(0.95, 0.3, mt) - params.bright).max(-0.5);
         self.top_frequency = 0.0;
         for i in 0..self.n {
             let pod = &self.pods[i];
@@ -312,25 +313,26 @@ impl Engine {
             for k in 0..MODES {
                 let bank = &mut self.banks[i];
                 let mode = &mut self.modes[i * MODES + k];
-                let ratio = (1.0 + (lerp(WOOD_RATIOS[k], METAL_RATIOS[k], mt) - 1.0) * p.spread)
+                let ratio = (1.0
+                    + (lerp(WOOD_RATIOS[k], METAL_RATIOS[k], mt) - 1.0) * params.spread)
                     * (1.0 + 0.05 * (mode.jitter - 0.5));
-                let f = f0 * ratio;
-                if f > 0.45 * sr {
+                let frequency = f0 * ratio;
+                if frequency > 0.45 * sr {
                     bank.a1[k] = 0.0;
                     bank.a2[k] = 0.0;
                     mode.gain = 0.0;
                     continue;
                 }
-                let w = (2.0 * PI * f) / sr;
-                let t = self.t60 / ratio.powf(power);
-                let r = 10f64.powf(-3.0 / (t * sr));
-                bank.a1[k] = 2.0 * r * w.cos();
-                bank.a2[k] = r * r;
-                mode.gain = w.sin()
-                    * ((k + 1) as f64).powf(-tilt)
+                let omega = (2.0 * PI * frequency) / sr;
+                let t60 = self.t60 / ratio.powf(power);
+                let radius = 10f64.powf(-3.0 / (t60 * sr));
+                bank.a1[k] = 2.0 * radius * omega.cos();
+                bank.a2[k] = radius * radius;
+                mode.gain = omega.sin()
+                    * real(k + 1).powf(-tilt)
                     * if k == 0 { 1.0 } else { lerp(0.55, 1.0, mt) };
-                if f > self.top_frequency {
-                    self.top_frequency = f;
+                if frequency > self.top_frequency {
+                    self.top_frequency = frequency;
                 }
             }
         }
@@ -349,12 +351,12 @@ impl Engine {
                 self.ring[((self.read + offset + s) & RING_MASK) * VOICES + id] += amp * shape;
             }
         }
-        self.pods[i].active = (self.sample_rate * self.t60 * 1.3).ceil() as i64 + RING as i64;
+        self.pods[i].active = whole((self.sample_rate * self.t60 * 1.3).ceil()) + RING;
     }
 
     fn hit(&mut self, i: usize, j: usize, vn: f64, impulse: f64, frac: f64) {
         self.hits += 1;
-        let bump = (impulse * 30.0) as f32;
+        let bump = narrow(impulse * 30.0);
         self.pods[i].flash = (self.pods[i].flash + bump).min(1.0);
         self.pods[j].flash = (self.pods[j].flash + bump).min(1.0);
         let (mi, mj) = (self.pods[i].mass, self.pods[j].mass);
@@ -366,18 +368,20 @@ impl Engine {
             samples = 1.0;
             tau = 1.0 / self.sample_rate;
         }
-        if samples > MAX_CONTACT_SAMPLES as f64 {
-            samples = MAX_CONTACT_SAMPLES as f64;
+        if samples > real(MAX_CONTACT_SAMPLES) {
+            samples = real(MAX_CONTACT_SAMPLES);
             tau = samples / self.sample_rate;
         }
         let force = (impulse * PI) / (2.0 * tau);
-        let offset = (SUBSTEPS as f64 * (1.0 - frac))
-            .floor()
-            .clamp(0.0, (SUBSTEPS - 1) as f64) as usize;
+        let offset = whole(
+            (real(SUBSTEPS) * (1.0 - frac))
+                .floor()
+                .clamp(0.0, real(SUBSTEPS - 1)),
+        );
         let mut pulse = [0.0; MAX_CONTACT_SAMPLES];
         let mut len = 0;
-        for (s, shape) in pulse.iter_mut().enumerate().take(samples.ceil() as usize) {
-            let ph = (s as f64 + 0.5) / samples;
+        for (s, shape) in pulse.iter_mut().enumerate().take(whole(samples.ceil())) {
+            let ph = (real(s) + 0.5) / samples;
             if ph >= 1.0 {
                 break;
             }
@@ -459,61 +463,67 @@ impl Engine {
         }
         let swing = if self.auto.on {
             self.phase += 2.0 * PI * self.auto.rate * dt;
-            let a = self.auto.amp;
+            let amp = self.auto.amp;
             [
-                a * 0.1 * self.phase.sin() + a * 0.012 * (self.phase * 2.7 + 1.3).sin(),
-                a * 0.028 * (2.0 * self.phase + 0.6).sin(),
+                amp * 0.1 * self.phase.sin() + amp * 0.012 * (self.phase * 2.7 + 1.3).sin(),
+                amp * 0.028 * (2.0 * self.phase + 0.6).sin(),
             ]
         } else if self.recoil > 0.0 {
             self.kick
         } else {
             [0.0; 2]
         };
-        let [x, y, z] = self.position;
-        let (tx, ty) = (x + swing[0], y + swing[1]);
+        let target = [
+            self.position[0] + swing[0],
+            self.position[1] + swing[1],
+            self.position[2],
+        ];
         let follow = 1.0 - (-dt * 70.0).exp();
-        let h = &mut self.hand;
-        let nx = h.x + (tx - h.x) * follow;
-        let ny = h.y + (ty - h.y) * follow;
-        let nz = h.z + (z - h.z) * follow;
-        h.vx = (nx - h.x) / dt;
-        h.vy = (ny - h.y) / dt;
-        h.vz = (nz - h.z) / dt;
-        h.x = nx;
-        h.y = ny;
-        h.z = nz;
-        let hand = *h;
+        let moving = &mut self.hand;
+        let nx = moving.x + (target[0] - moving.x) * follow;
+        let ny = moving.y + (target[1] - moving.y) * follow;
+        let nz = moving.z + (target[2] - moving.z) * follow;
+        moving.vx = (nx - moving.x) / dt;
+        moving.vy = (ny - moving.y) / dt;
+        moving.vz = (nz - moving.z) / dt;
+        moving.x = nx;
+        moving.y = ny;
+        moving.z = nz;
+        let hand = *moving;
         let damp = 1.0 - dt * 0.35;
         let len = self.params.len;
         let n = self.n;
         for pod in &mut self.pods[..n] {
             pod.v[1] -= 9.81 * dt;
-            for a in 0..3 {
-                pod.v[a] *= damp;
+            pod.v = pod.v.map(|speed| speed * damp);
+            for axis in 0..3 {
+                pod.p[axis] += pod.v[axis] * dt;
             }
-            for a in 0..3 {
-                pod.p[a] += pod.v[a] * dt;
-            }
-            let q = [hand.x + pod.knot[0], hand.y, hand.z + pod.knot[1]];
-            let l = pod.string * len;
-            let mut d = [pod.p[0] - q[0], pod.p[1] - q[1], pod.p[2] - q[2]];
-            let dist = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
-            if dist > l {
-                for a in 0..3 {
-                    d[a] /= dist;
-                    pod.p[a] = q[a] + d[a] * l;
+            let anchor = [hand.x + pod.knot[0], hand.y, hand.z + pod.knot[1]];
+            let reach = pod.string * len;
+            let mut offset = [
+                pod.p[0] - anchor[0],
+                pod.p[1] - anchor[1],
+                pod.p[2] - anchor[2],
+            ];
+            let dist =
+                (offset[0] * offset[0] + offset[1] * offset[1] + offset[2] * offset[2]).sqrt();
+            if dist > reach {
+                for axis in 0..3 {
+                    offset[axis] /= dist;
+                    pod.p[axis] = anchor[axis] + offset[axis] * reach;
                 }
-                let vr = (pod.v[0] - hand.vx) * d[0]
-                    + (pod.v[1] - hand.vy) * d[1]
-                    + (pod.v[2] - hand.vz) * d[2];
+                let vr = (pod.v[0] - hand.vx) * offset[0]
+                    + (pod.v[1] - hand.vy) * offset[1]
+                    + (pod.v[2] - hand.vz) * offset[2];
                 if vr > 0.0 {
-                    for a in 0..3 {
-                        pod.v[a] -= d[a] * vr * 1.02;
+                    for axis in 0..3 {
+                        pod.v[axis] -= offset[axis] * vr * 1.02;
                     }
                 }
             }
-            if pod.p[1] > q[1] - pod.radius {
-                pod.p[1] = q[1] - pod.radius;
+            if pod.p[1] > anchor[1] - pod.radius {
+                pod.p[1] = anchor[1] - pod.radius;
                 if pod.v[1] > hand.vy {
                     pod.v[1] = hand.vy;
                 }
@@ -521,9 +531,9 @@ impl Engine {
         }
         self.collide();
         for pod in &mut self.pods[..n] {
-            let p = (pod.p[0] / 0.12).clamp(-1.0, 1.0);
-            let a = ((p + 1.0) * PI) / 4.0;
-            pod.pan = [a.cos(), a.sin()];
+            let side = (pod.p[0] / 0.12).clamp(-1.0, 1.0);
+            let angle = ((side + 1.0) * PI) / 4.0;
+            pod.pan = [angle.cos(), angle.sin()];
         }
         self.hit_time += dt;
         if self.hit_time >= 0.1 {
@@ -545,7 +555,7 @@ impl Engine {
         let mut l = 0.0;
         let mut r = 0.0;
         for i in 0..self.n {
-            if self.pods[i].active <= 0 {
+            if self.pods[i].active == 0 {
                 continue;
             }
             self.pods[i].active -= 1;
@@ -575,25 +585,29 @@ impl Engine {
     pub fn render(&mut self, left: &mut [f32], right: &mut [f32]) {
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             let (a, b) = self.tick();
-            *l = a as f32;
-            *r = b as f32;
+            *l = narrow(a);
+            *r = narrow(b);
         }
     }
 
     pub fn snapshot(&mut self, out: &mut Snapshot) {
         out.count = self.n;
-        out.hand = [self.hand.x as f32, self.hand.y as f32, self.hand.z as f32];
-        out.hit_rate = self.hit_rate as f32;
-        out.material = self.params.material as f32;
+        out.hand = [
+            narrow(self.hand.x),
+            narrow(self.hand.y),
+            narrow(self.hand.z),
+        ];
+        out.hit_rate = narrow(self.hit_rate);
+        out.material = narrow(self.params.material);
         for (view, pod) in out.pods.iter_mut().zip(self.pods.iter_mut()).take(self.n) {
             *view = PodView {
-                x: pod.p[0] as f32,
-                y: pod.p[1] as f32,
-                z: pod.p[2] as f32,
-                radius: pod.radius as f32,
+                x: narrow(pod.p[0]),
+                y: narrow(pod.p[1]),
+                z: narrow(pod.p[2]),
+                radius: narrow(pod.radius),
                 flash: pod.flash,
-                knot_x: (self.hand.x + pod.knot[0]) as f32,
-                knot_z: (self.hand.z + pod.knot[1]) as f32,
+                knot_x: narrow(self.hand.x + pod.knot[0]),
+                knot_z: narrow(self.hand.z + pod.knot[1]),
             };
             pod.flash *= 0.78;
         }

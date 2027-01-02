@@ -12,12 +12,12 @@ pod_rattle = { path = "../../apps/pod-rattle-plugin" }
 pod-rattle-engine = { path = "../../libs/pod-rattle-engine" }
 vst3-host = { version = "=0.13.1", default-features = false }
 hound = "=3.5.1"
-nice-plug = "=0.4.2"
+nice-plug.workspace = true
 
 [dev-dependencies]
-egui = "=0.38.1"
+egui.workspace = true
 egui_kittest = { version = "=0.38.1", features = ["wgpu", "snapshot"] }
-triple_buffer = "=9.0.1"
+triple_buffer.workspace = true
 
 [lints]
 workspace = true

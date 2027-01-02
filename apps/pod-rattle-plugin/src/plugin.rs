@@ -1,4 +1,5 @@
 use nice_plug::prelude::*;
+use pod_rattle_engine::number::{narrow, real};
 use pod_rattle_engine::{Engine, Snapshot};
 use std::sync::Arc;
 
@@ -106,7 +107,9 @@ impl Plugin for PodRattle {
         };
         let mut pos = 0;
         while let Some(event) = context.next_event() {
-            let at = (event.timing() as usize).min(samples);
+            let at = usize::try_from(event.timing())
+                .expect("u32 は usize に収まる")
+                .min(samples);
             engine.render(&mut left[pos..at], &mut right[pos..at]);
             pos = at;
             if let NoteEvent::NoteOn { velocity, .. } = event
@@ -118,7 +121,7 @@ impl Plugin for PodRattle {
         engine.render(&mut left[pos..], &mut right[pos..]);
 
         self.since_snapshot += samples;
-        if self.since_snapshot as f32 >= self.sample_rate / SNAPSHOT_RATE {
+        if narrow(real(self.since_snapshot)) >= self.sample_rate / SNAPSHOT_RATE {
             self.since_snapshot = 0;
             engine.snapshot(self.snapshot.input_buffer_mut());
             self.snapshot.publish();

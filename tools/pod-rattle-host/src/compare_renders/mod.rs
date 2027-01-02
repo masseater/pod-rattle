@@ -1,6 +1,7 @@
 use nice_plug::prelude::{FloatParam, Param};
 use pod_rattle::RattleParams;
 use pod_rattle_engine::Engine;
+use pod_rattle_engine::number::narrow;
 use std::path::Path;
 use vst3_host::midi::{MidiChannel, MidiEvent};
 
@@ -41,6 +42,14 @@ enum Axis {
 }
 
 impl Axis {
+    const fn index(self) -> usize {
+        match self {
+            Self::X => 0,
+            Self::Y => 1,
+            Self::Z => 2,
+        }
+    }
+
     const fn name(self) -> &'static str {
         match self {
             Self::X => "Hand X",
@@ -92,6 +101,18 @@ pub const SCENARIOS: [Scenario; 4] = [
         moves: &MOVES,
     },
 ];
+
+fn count(value: u32) -> usize {
+    usize::try_from(value).expect("u32 は usize に収まる")
+}
+
+fn sample_at(tick: u32) -> usize {
+    count(tick) * SAMPLES_PER_TICK
+}
+
+fn offset_in_block(sample: usize) -> i32 {
+    i32::try_from(sample).expect("ブロックは 512 サンプルしかない")
+}
 
 pub fn run(scenario: &Scenario, plugin: &Path, out: &Path) -> Result<String, String> {
     let (left, right) = render_in_host(scenario, plugin)?;
@@ -145,7 +166,7 @@ fn render_in_host(scenario: &Scenario, plugin: &Path) -> Result<(Vec<f32>, Vec<f
             .find_parameter(axis.name())
             .map_err(|e| format!("find {}: {e}", axis.name()))?
             .id;
-        moves.push((tick as usize * SAMPLES_PER_TICK, id, normalized));
+        moves.push((sample_at(tick), id, normalized));
     }
     host.start_processing()
         .map_err(|e| format!("start processing: {e}"))?;
@@ -155,17 +176,17 @@ fn render_in_host(scenario: &Scenario, plugin: &Path) -> Result<(Vec<f32>, Vec<f
         .map(|&(tick, _)| tick)
         .chain(scenario.moves.iter().map(|&(tick, ..)| tick))
         .max()
-        .unwrap_or(0) as usize;
-    let total = last * SAMPLES_PER_TICK + TAIL_SECONDS * SAMPLE_RATE as usize;
+        .unwrap_or(0);
+    let total = sample_at(last) + TAIL_SECONDS * count(SAMPLE_RATE);
     let mut left = Vec::with_capacity(total);
     let mut right = Vec::with_capacity(total);
     while left.len() < total {
         let start = left.len();
         let frames = BLOCK.min(total - start);
         for (tick, velocity) in NOTES {
-            let at = tick as usize * SAMPLES_PER_TICK;
+            let at = sample_at(tick);
             if (start..start + frames).contains(&at) {
-                let offset = (at - start) as i32;
+                let offset = offset_in_block(at - start);
                 for event in [
                     MidiEvent::NoteOn {
                         channel: MidiChannel::Ch1,
@@ -185,7 +206,7 @@ fn render_in_host(scenario: &Scenario, plugin: &Path) -> Result<(Vec<f32>, Vec<f
         }
         for &(at, id, normalized) in &moves {
             if (start..start + frames).contains(&at) {
-                host.set_parameter_at(id, normalized, (at - start) as i32)
+                host.set_parameter_at(id, normalized, offset_in_block(at - start))
                     .map_err(|e| format!("automate a parameter: {e}"))?;
             }
         }
@@ -229,7 +250,7 @@ fn render_reference(scenario: &Scenario, len: usize) -> (Vec<f32>, Vec<f32>) {
                 .iter()
                 .map(|&(tick, velocity)| (tick, Event::Note(velocity))),
         )
-        .map(|(tick, event)| (tick as usize * SAMPLES_PER_TICK, event))
+        .map(|(tick, event)| (sample_at(tick), event))
         .collect();
     events.sort_by_key(|&(at, _)| at);
     let mut position = params.position();
@@ -242,8 +263,8 @@ fn render_reference(scenario: &Scenario, len: usize) -> (Vec<f32>, Vec<f32>) {
         pos = at;
         match event {
             Event::Move(axis, normalized) => {
-                position[axis as usize] =
-                    f64::from(axis.param(&params).preview_plain(normalized as f32));
+                position[axis.index()] =
+                    f64::from(axis.param(&params).preview_plain(narrow(normalized)));
                 engine.set_position(position[0], position[1], position[2]);
             }
             Event::Note(velocity) if !scenario.auto_shake => {

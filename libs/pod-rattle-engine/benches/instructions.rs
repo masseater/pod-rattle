@@ -1,15 +1,16 @@
 use gungraun::prelude::*;
 use gungraun::{Callgrind, EventKind};
+use pod_rattle_engine::number::real;
 use pod_rattle_engine::{AutoShake, Engine, Material, Params};
 use std::hint::black_box;
 
-const SAMPLE_RATE: f64 = 96_000.0;
+const SAMPLE_RATE: usize = 96_000;
 const BLOCK: usize = 256;
 const INSTRUCTION_BUDGET: u64 = 2_000_000_000;
 
 fn worst_case() -> Engine {
     Engine::new(
-        SAMPLE_RATE,
+        real(SAMPLE_RATE),
         Params {
             count: 48,
             ..Material::Seed.params()
@@ -27,7 +28,7 @@ fn worst_case() -> Engine {
 fn render_one_second(mut engine: Engine) {
     let mut left = [0.0; BLOCK];
     let mut right = [0.0; BLOCK];
-    for _ in 0..(SAMPLE_RATE as usize / BLOCK) {
+    for _ in 0..(SAMPLE_RATE / BLOCK) {
         engine.render(&mut left, &mut right);
     }
     black_box((left, right));
