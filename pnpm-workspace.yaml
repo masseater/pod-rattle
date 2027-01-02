@@ -18,8 +18,8 @@ catalog:
   "@fontsource/ibm-plex-mono": 6.0.1
   "@fontsource/shippori-mincho-b1": 6.0.1
   "@fontsource/zen-kaku-gothic-new": 6.0.1
-  "@r_masseater/msch": 0.227.1
-  "@r_masseater/node-repo": 0.21.4
+  "@r_masseater/msch": 0.230.0
+  "@r_masseater/node-repo": 0.21.5
   "@types/node": 26.6.12
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
 catalogs:
