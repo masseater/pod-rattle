@@ -15,7 +15,7 @@ patchedDependencies:
   "@effect/tsgo@>=0.81.1 <1": patches/effect-tsgo.patch # exit: npm:@effect/tsgo@>0.81.1
 
 catalog:
-  "@fontsource/ibm-plex-mono": 6.0.1
+  "@fontsource/ibm-plex-mono": 6.0.2
   "@fontsource/shippori-mincho-b1": 6.0.1
   "@fontsource/zen-kaku-gothic-new": 6.0.1
   "@r_masseater/msch": 0.230.0

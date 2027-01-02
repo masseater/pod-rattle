@@ -184,8 +184,8 @@ settings:
 catalogs:
   default:
     '@fontsource/ibm-plex-mono':
-      specifier: 6.0.1
-      version: 6.0.1
+      specifier: 6.0.2
+      version: 6.0.2
     '@fontsource/shippori-mincho-b1':
       specifier: 6.0.1
       version: 6.0.1
@@ -286,7 +286,7 @@ importers:
     dependencies:
       '@fontsource/ibm-plex-mono':
         specifier: 'catalog:'
-        version: 6.0.1
+        version: 6.0.2
       '@fontsource/shippori-mincho-b1':
         specifier: 'catalog:'
         version: 6.0.1
@@ -565,8 +565,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/ibm-plex-mono@6.0.1':
-    resolution: {integrity: sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w==}
+  '@fontsource/ibm-plex-mono@6.0.2':
+    resolution: {integrity: sha512-V/9XUpu/iwziyfqqoXkUIaj5ZtlEqXOazKImPg9WSL2vlx4GK1zUhSgnquJuv8S4f+FGAl9YdQCBsa16OR0sig==}
 
   '@fontsource/shippori-mincho-b1@6.0.1':
     resolution: {integrity: sha512-Cm0GwD+pZl4Z28uSKXg22ZdHWVVJHRUDsjkBT9rYMTFi1dQM+mifa1g+9IrIGIigycuhpq+n4DOiyPEoNIgLcg==}
@@ -4869,7 +4869,7 @@ snapshots:
   '@fallow-cli/win32-x64-msvc@4.1.0':
     optional: true
 
-  '@fontsource/ibm-plex-mono@6.0.1': {}
+  '@fontsource/ibm-plex-mono@6.0.2': {}
 
   '@fontsource/shippori-mincho-b1@6.0.1': {}
 
