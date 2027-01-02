@@ -59,12 +59,13 @@ type Block = Readonly<{
   length: number;
 }>;
 
-const interleave = ({ out, left, right, pos, length }: Block): void => {
-  for (let index = 0; index < length; index += STEP) {
-    out[(pos + index) * CHANNELS] = left[index] ?? SILENCE;
-    out[(pos + index) * CHANNELS + RIGHT] = right[index] ?? SILENCE;
-  }
-};
+const interleave = ({ out, left, right, pos, length }: Block): Effect.Effect<void> =>
+  Effect.sync(() => {
+    for (let index = 0; index < length; index += STEP) {
+      out[(pos + index) * CHANNELS] = left[index] ?? SILENCE;
+      out[(pos + index) * CHANNELS + RIGHT] = right[index] ?? SILENCE;
+    }
+  });
 
 const scheduleOf = (scenario: Scenario): readonly Scheduled[] =>
   pipe(
@@ -72,15 +73,20 @@ const scheduleOf = (scenario: Scenario): readonly Scheduled[] =>
     Arr.map((event) => ({ event, sample: Math.round(event.at * scenario.sampleRate) })),
   );
 
-const dispatch = (engine: Engine, schedule: readonly Scheduled[], pos: number): void => {
-  for (const { event, sample } of schedule) {
-    if (sample >= pos && sample < pos + BLOCK) {
-      engine.msg(event);
+const dispatch = (
+  engine: Engine,
+  schedule: readonly Scheduled[],
+  pos: number,
+): Effect.Effect<void> =>
+  Effect.sync(() => {
+    for (const { event, sample } of schedule) {
+      if (sample >= pos && sample < pos + BLOCK) {
+        engine.msg(event);
+      }
     }
-  }
-};
+  });
 
-const render = (scenario: Scenario): Float64Array => {
+const render = Effect.fn(function* render(scenario: Scenario) {
   const engine = createEngine(scenario.sampleRate, {
     audio: true,
     params: scenario.params,
@@ -94,20 +100,19 @@ const render = (scenario: Scenario): Float64Array => {
   };
   const schedule = scheduleOf(scenario);
   for (let pos = 0; pos < total; pos += BLOCK) {
-    dispatch(engine, schedule, pos);
+    yield* dispatch(engine, schedule, pos);
     const length = Math.min(BLOCK, total - pos);
     engine.run(block.left, block.right, length);
-    interleave({ ...block, pos, length });
+    yield* interleave({ ...block, pos, length });
   }
   return block.out;
-};
+});
 
 const write =
   (fileSystem: FileSystem.FileSystem) =>
   (scenario: Scenario): Effect.Effect<void, PlatformError> =>
-    fileSystem.writeFile(
-      `${OUTPUT_DIR}/${scenario.name}.f64`,
-      new Uint8Array(render(scenario).buffer),
+    Effect.flatMap(render(scenario), (samples) =>
+      fileSystem.writeFile(`${OUTPUT_DIR}/${scenario.name}.f64`, new Uint8Array(samples.buffer)),
     );
 
 /** @hime5 pod-rattle-engine.render-command.program */

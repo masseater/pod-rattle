@@ -10,10 +10,16 @@ fetchRetryMintimeout: 10000
 fetchRetryMaxtimeout: 120000
 
 catalogMode: prefer
+patchedDependencies:
+  "effect@^4.2.2": patches/effect.patch # exit: npm:effect@>=4.3.0
+  "@effect/tsgo@>=0.81.1 <1": patches/effect-tsgo.patch # exit: npm:@effect/tsgo@>0.81.1
 
 catalog:
-  "@r_masseater/msch": 0.216.16
-  "@r_masseater/node-repo": 0.21.3
+  "@fontsource/ibm-plex-mono": 6.0.1
+  "@fontsource/shippori-mincho-b1": 6.0.1
+  "@fontsource/zen-kaku-gothic-new": 6.0.1
+  "@r_masseater/msch": 0.226.2
+  "@r_masseater/node-repo": 0.21.4
   "@types/node": 26.6.12
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
 catalogs:
@@ -22,7 +28,7 @@ catalogs:
     effect: 4.2.3
     fallow: 4.1.0
     fallow-type-aware: 4.1.0
-    tsrs: 7.1.0
+    tsrs: 7.1.2
     typescript: 7.1.2
     vite-plus: 1.12.0
 overrides:

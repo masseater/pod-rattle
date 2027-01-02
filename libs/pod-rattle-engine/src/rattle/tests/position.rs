@@ -1,3 +1,4 @@
+use crate::number::{narrow, whole};
 use crate::rattle::{AutoShake, Engine, Params, Snapshot};
 
 const STILL: AutoShake = AutoShake {
@@ -7,7 +8,7 @@ const STILL: AutoShake = AutoShake {
 };
 
 fn energy(engine: &mut Engine, seconds: f64) -> f64 {
-    let mut left = vec![0.0; (engine.sample_rate() * seconds) as usize];
+    let mut left = vec![0.0; whole(engine.sample_rate() * seconds)];
     let mut right = left.clone();
     engine.render(&mut left, &mut right);
     left.iter()
@@ -67,7 +68,7 @@ fn placing_the_hand_moves_it_without_a_sound() {
     for to in [[0.2, -0.1, -0.2], [-0.25, 0.1, 0.15]] {
         let before = hung(&mut placed);
         placed.place(to[0], to[1], to[2]);
-        assert_eq!(hand(&mut placed), to.map(|v: f64| v as f32));
+        assert_eq!(hand(&mut placed), to.map(narrow));
         for (pod, (was, now)) in before.iter().zip(hung(&mut placed)).enumerate() {
             for a in 0..3 {
                 assert!(
@@ -81,7 +82,7 @@ fn placing_the_hand_moves_it_without_a_sound() {
             after < still * 1.1,
             "placing the hand at {to:?} rattles the pods: {after}, staying still makes {still}"
         );
-        assert_eq!(hand(&mut placed), to.map(|v: f64| v as f32));
+        assert_eq!(hand(&mut placed), to.map(narrow));
     }
 }
 

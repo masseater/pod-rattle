@@ -1,7 +1,8 @@
+use crate::number::whole;
 use crate::rattle::{AutoShake, Engine, Params};
 
 fn energy(engine: &mut Engine, seconds: f64) -> f64 {
-    let mut left = vec![0.0; (engine.sample_rate() * seconds) as usize];
+    let mut left = vec![0.0; whole(engine.sample_rate() * seconds)];
     let mut right = left.clone();
     engine.render(&mut left, &mut right);
     left.iter()

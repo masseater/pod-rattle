@@ -2925,6 +2925,7 @@ dependencies = [
  "assert_no_alloc",
  "criterion",
  "gungraun",
+ "num-traits",
  "serde",
  "serde_json",
 ]

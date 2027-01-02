@@ -22,8 +22,8 @@ fn every_value_survives_a_round_trip_through_its_text() {
         &p.gain,
     ];
     for param in floats {
-        for step in 0..=990 {
-            let normalized = step as f32 / 990.0;
+        for step in 0..=990_u16 {
+            let normalized = f32::from(step) / 990.0;
             let text = param.normalized_value_to_string(normalized, true);
             let back = param
                 .string_to_normalized_value(&text)

@@ -8,6 +8,7 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
+num-traits.workspace = true
 
 [dev-dependencies]
 assert_no_alloc = "=1.1.2"
